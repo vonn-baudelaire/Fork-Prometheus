@@ -24,6 +24,9 @@ RUN lua5.1 -v && printf 'print("luau OK")\n' > /tmp/luau_check.lua && luau /tmp/
 WORKDIR /app
 COPY . /app
 
+# vm-fastpaths runs 21 Medium transforms (Vmify + NumbersToExpressions over
+# the whole VM bytecode); it needs minutes, not the 60s the other harness
+# checks fit in, so it gets a 600s budget below.
 RUN lua5.1 tests/harness/metadata.lua \
     && timeout 60s lua5.1 tests/harness/ast-bindings.lua \
     && timeout 60s lua5.1 tests/harness/parser-sources.lua \
@@ -35,7 +38,7 @@ RUN lua5.1 tests/harness/metadata.lua \
     && timeout 60s lua5.1 tests/harness/cff-native.lua \
     && timeout 60s lua5.1 tests/harness/vm-arity.lua \
     && timeout 60s lua5.1 tests/harness/vm-prototypes.lua \
-    && timeout 60s lua5.1 tests/harness/vm-fastpaths.lua \
+    && timeout 600s lua5.1 tests/harness/vm-fastpaths.lua \
     && timeout 60s lua5.1 tests/harness/vm-layout.lua \
     && python3 tests/harness/runner.py
 

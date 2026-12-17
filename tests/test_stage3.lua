@@ -1,3 +1,8 @@
+-- @skip
+-- Verification gate, not a semantic case: run standalone from the repo
+-- root (lua5.1 tests/test_stage3.lua; requires luajit and lua5.1).
+-- The docker test runner copies cases into isolation, where
+-- src.prometheus is unavailable, so it must not pick this file up.
 -- Stage 3 verification gate: VonArmor binary container, keyed mini-VM,
 -- anti-LLM dispatcher/probe hardening, selective post-VM AST hardening,
 -- cross-runtime seed matrix, tamper avalanche, and real-script CLI checks.

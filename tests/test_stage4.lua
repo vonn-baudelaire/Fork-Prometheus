@@ -1,3 +1,8 @@
+-- @skip
+-- Verification gate, not a semantic case: run standalone from the repo
+-- root (lua5.1 tests/test_stage4.lua; requires luajit and lua5.1).
+-- The docker test runner copies cases into isolation, where
+-- src.prometheus is unavailable, so it must not pick this file up.
 -- Stage 4 verification gate: profiling recovery, anti-beautify line probes,
 -- C-function probes, stripped-bytecode execution, zero-warning CLI, and
 -- full Stage 1-3 regression without relaxing security properties.

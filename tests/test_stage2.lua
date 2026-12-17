@@ -1,3 +1,8 @@
+-- @skip
+-- Verification gate, not a semantic case: run standalone from the repo
+-- root (lua5.1 tests/test_stage2.lua; requires luajit and lua5.1).
+-- The docker test runner copies cases into isolation, where
+-- src.prometheus is unavailable, so it must not pick this file up.
 -- Stage 2 verification gate: ForkVM semantics, fallback, poisoning,
 -- polymorphism, structural invariants, anti-fingerprint and benchmark.
 

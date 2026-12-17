@@ -1,3 +1,8 @@
+-- @skip
+-- Verification gate, not a semantic case: run standalone from the repo
+-- root (lua5.1 tests/test_stage1.lua; requires luajit and lua5.1).
+-- The docker test runner copies cases into isolation, where
+-- src.prometheus is unavailable, so it must not pick this file up.
 -- Stage 1 verification gate: universal bitwise engine, rolling string cipher,
 -- and silent key-poisoning anti-tamper.
 
