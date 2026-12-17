@@ -13,6 +13,7 @@ local nativeGetfenv, nativeSetfenv = getfenv, setfenv
 local nativeUnpack = unpack or table.unpack
 local nativeTonumber, nativeError = tonumber, error
 local nativeSelect, nativeIpairs = select, ipairs
+local nativeNext, nativeType = next, type
 
 local function pack(...)
     return { [__COUNT_KEY__] = nativeSelect("#", ...), ... }

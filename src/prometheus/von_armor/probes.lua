@@ -2,6 +2,13 @@
 -- tampered environment yields a different value, so the derived keys stop
 -- matching and the stream fails silently. Probe bodies are emitted as a local
 -- function and excluded from number/proxy mutation so baselines stay literal.
+--
+-- A clean Luau environment differs from Lua 5.1/LuaJIT: string.dump is
+-- absent, debug only provides info/traceback (no getinfo/gethook), and the
+-- getfenv(0) environment table carries a metatable. Those absences are only
+-- accepted alongside debug.info (sub(GI, 4) == "info", GI == "getinfo"), so
+-- deleting string.dump/debug.getinfo/debug.gethook or metatable-ing _G on
+-- Lua 5.1 still poisons the keys instead of passing as Luau.
 
 local M = {}
 
@@ -9,12 +16,12 @@ local CONDITIONS = {
     [[T(TS({})) == "string" and TS({}) ~= TS({})]],
     [[SL("#", nil, 1, nil) == 3]],
     [[(function() local r = { P(ER, tag) }; return r[1] == false and r[2] == tag end)()]],
-    [[(function() local d = DU(function() return 1 end); return BY(d, 1) == 27 end)()]],
+    [[(DU ~= nil and (function() local d = DU(function() return 1 end); return BY(d, 1) == 27 end)()) or (DU == nil and DB ~= nil and T(DB[sub(GI, 4)]) == "function")]],
     [[not P(DU, BY)]],
-    [[DB == nil or T(DB[GI]) == "function"]],
-    [[DB == nil or DB[GH]() == nil]],
+    [[DB == nil or T(DB[GI]) == "function" or T(DB[sub(GI, 4)]) == "function"]],
+    [[DB == nil or (DB[GH] ~= nil and DB[GH]() == nil) or (DB[GH] == nil and T(DB[sub(GI, 4)]) == "function")]],
     [[DB == nil or not P(DU, DB[GI])]],
-    [[MT(G) == nil]],
+    [[MT(G) == nil or (DB ~= nil and T(DB[sub(GI, 4)]) == "function")]],
     [[(function() local t = {}; RSW(t, "k", 7); return RG(t, "k") == 7 end)()]],
     [[(function() local mt = {}; local t = {}; return MT(SMF(t, mt)) == mt end)()]],
     [[BY(CH(65, 66, 67), 2) == 66]],
@@ -26,14 +33,14 @@ local CONDITIONS = {
     [[0 / 0 ~= 0 / 0]],
     [[1 / 0 > 1e308 and -1 / 0 < -1e308]],
     [[(function() local c = 1; local f = function() return c end; c = 2; return f() == 2 end)()]],
-    [[(function() local d = DU(function() return 1 end); return T(d) == "string" and #d > 0 end)()]],
+    [[(DU ~= nil and (function() local d = DU(function() return 1 end); return T(d) == "string" and #d > 0 end)()) or (DU == nil and DB ~= nil and T(DB[sub(GI, 4)]) == "function")]],
     [[BT == nil or BT.bxor(0xffffffff, 0) == -1 or BT.bxor(0xffffffff, 0) == 4294967295]],
     [[JIT == nil or (T(JIT.version) == "string" and T(JIT.arch) == "string" and T(JIT.os) == "string")]],
     [[JIT == nil or T(JIT.status()) == "boolean"]],
     [[GF == nil or (T(GF) == "function" and T(SF) == "function" and GF(1) ~= nil)]],
     [[TS(123) == "123"]],
-    [[DB == nil or (T(DB[GI]) == "function" and DB[GI](BY, "S").what == "C")]],
-    [[DB == nil or (T(DB[GI]) == "function" and DB[GI](TS, "S").what == "C")]],
+    [[DB == nil or (T(DB[GI]) == "function" and DB[GI](BY, "S").what == "C") or (DB[GI] == nil and T(DB[sub(GI, 4)]) == "function")]],
+    [[DB == nil or (T(DB[GI]) == "function" and DB[GI](TS, "S").what == "C") or (DB[GI] == nil and T(DB[sub(GI, 4)]) == "function")]],
     [[T(MA) == "function" and not P(DU, MA)]],
     [[T(TN) == "function" and not P(DU, TN)]],
 }

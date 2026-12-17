@@ -17,10 +17,37 @@ local bodies = {
     GETTABLE = [==[R[a] = R[b][R[c]]]==],
     SETTABLE = [==[R[a][R[b]] = R[c]]==],
     TABLE = [==[R[a] = {}]==],
+    -- Table-constructor list fields must go through a native constructor, not
+    -- sequential assignments: the host sizes the array part for the whole
+    -- list at once, and that sizing decides the # border of a table with nil
+    -- holes (e.g. {4, 1, nil, 3, nil} has # == 2, sequential stores give 4).
+    -- Rebuild 1..b+count-1 natively, then carry over entries outside that
+    -- range (keyed fields stored before this batch); entries inside it are
+    -- overwritten by the list values, nils included, as before. The table is
+    -- still under construction, so replacing it is unobservable. Above the
+    -- unpack result limit, fall back to sequential stores.
     EXPAND = [==[
         x = R[c]
-        for y = 1, x[__COUNT_KEY__] do
-            R[a][b + y - 1] = x[y]
+        if b + x[__COUNT_KEY__] - 1 <= 4000 then
+            z = {}
+            for i = 1, b - 1 do
+                z[i] = R[a][i]
+            end
+            for i = 1, x[__COUNT_KEY__] do
+                z[b + i - 1] = x[i]
+            end
+            b = b + x[__COUNT_KEY__] - 1
+            y = { nativeUnpack(z, 1, b) }
+            for key, value in nativeNext, R[a] do
+                if nativeType(key) ~= "number" or key < 1 or key > b or key % 1 ~= 0 then
+                    y[key] = value
+                end
+            end
+            R[a] = y
+        else
+            for y = 1, x[__COUNT_KEY__] do
+                R[a][b + y - 1] = x[y]
+            end
         end
     ]==],
     ARGS = [==[
