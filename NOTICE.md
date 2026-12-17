@@ -18,8 +18,5 @@ for them.
 Third-party test material under `tests/upstream/lua51/` remains under its
 own license, included at `tests/upstream/lua51/LICENSE`.
 
-The following upstream files are not included in the initial push because
-they are not UTF-8 text: `assets/readme/obfuscation-preview.gif` and six
-Lua 5.1 upstream test files under `tests/upstream/lua51/vendor/`
-(`db.lua`, `files.lua`, `literals.lua`, `pm.lua`, `sort.lua`,
-`strings.lua`). They can be added later from the upstream repository.
+The upstream preview image `assets/readme/obfuscation-preview.gif` is not
+included in this fork.
