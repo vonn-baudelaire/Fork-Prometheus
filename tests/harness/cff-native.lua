@@ -241,16 +241,20 @@ for key, value in pairs(runtimeCountsBeforeHoist) do
     assert(afterHoistCounts[key] == value,
         'String hoisting changed VM runtime ' .. key .. ' count')
 end
-local plaintextFound, encryptedDataStrings = false, 0
+local plaintextFound, encryptedDataStrings, dataDecoderCalls = false, 0, 0
 visitast(hoistedAst, function(node)
     if node.kind == Ast.AstKind.StringExpression and node.value == plaintext then
         plaintextFound = true
     end
 end)
+-- The fork cipher stores encrypted pieces in an indexed entries table and
+-- replaces each vmData string constant with a decoder call, so no string
+-- literals remain inside the prototype shards themselves.
 visitExpression(hoistedAst.vmData, function(node)
     if node.kind == Ast.AstKind.StringExpression then encryptedDataStrings = encryptedDataStrings + 1 end
+    if node.kind == Ast.AstKind.FunctionCallExpression then dataDecoderCalls = dataDecoderCalls + 1 end
 end)
-assert(not plaintextFound and encryptedDataStrings > 0,
+assert(not plaintextFound and encryptedDataStrings == 0 and dataDecoderCalls > 0,
     'VM prototype data retained plaintext or lost encrypted string constants')
 local cacheInitializer
 for _, statement in ipairs(hoistedAst.body.statements) do
@@ -263,7 +267,7 @@ end
 local encryptedCacheStrings = 0
 if cacheInitializer then
     visitExpression(cacheInitializer, function(node)
-        if node.kind == Ast.AstKind.StringExpression then encryptedCacheStrings = encryptedCacheStrings + 1 end
+        if node.kind == Ast.AstKind.FunctionCallExpression then encryptedCacheStrings = encryptedCacheStrings + 1 end
     end)
 end
 assert(cacheInitializer and encryptedCacheStrings == runtimeStringCount,
