@@ -124,11 +124,14 @@ local function rebind(body, map)
     return (body:gsub("%f[%w_][abcd]%f[%W_]", function(ch) return map[ch] end))
 end
 
+-- Alternate shapes must preserve operand order: arithmetic and equality
+-- metamethods observe which operand came first, so swapping R[b] and R[c]
+-- is observable (e.g. __add returning its first argument).
 local commuted = {
-    ADD = "R[a] = R[c] + R[b]",
-    MUL = "R[a] = R[c] * R[b]",
-    EQ = "R[a] = R[c] == R[b]",
-    NE = "R[a] = R[c] ~= R[b]",
+    ADD = "local __t = R[c]; R[a] = R[b] + __t",
+    MUL = "local __t = R[c]; R[a] = R[b] * __t",
+    EQ = "local __t = R[c]; R[a] = R[b] == __t",
+    NE = "local __t = R[c]; R[a] = R[b] ~= __t",
 }
 
 -- Equivalent handler shapes for frequent opcodes. Each alias gets a different

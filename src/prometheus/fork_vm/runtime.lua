@@ -265,6 +265,11 @@ local function loop(P, U, Env, R, V)
             h = blk[idx + 8]
             idx = idx + 9
 __DISPATCH__
+            -- Interpreter temporaries must not retain user values across
+            -- instructions: a strong reference here defeats weak tables
+            -- and GC (e.g. a `while weak[1] do` collection loop would
+            -- never terminate). Stock Vmify clears its temps likewise.
+            x, y, z, w = nil, nil, nil, nil
         end
         x = R[__SHADOW__] or 0
         if BX(x, x) == 0 then
@@ -302,6 +307,9 @@ __DISPATCH__
         else
             return
         end
+        -- The terminator condition value must not be retained into the
+        -- next block (weak-table/GC semantics, see dispatch clear above).
+        x = nil
     end
 end
 
